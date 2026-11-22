@@ -107,6 +107,7 @@ final class MacWindow: Window {
                         focusedWorkspace: focus.workspace,
                         deadWindowAppPid: app.pid,
                         deadWindowWorkspace: deadWindowWorkspace,
+                        restoredWindowAppPid: deadWindowFocus.windowOrNil?.app.pid,
                     ) {
                         deadWindowFocus.windowOrNil?.nativeFocus()
                     }
@@ -335,12 +336,17 @@ func mustNativeFocusAfterWindowDestruction(
     focusedWorkspace: Workspace,
     deadWindowAppPid: pid_t,
     deadWindowWorkspace: Workspace,
+    restoredWindowAppPid: pid_t?,
 ) -> Bool {
     // Force focus to fix macOS annoyance with focused apps without windows.
     //   https://github.com/nikitabobko/AeroSpace/issues/65
-    // Don't force focus while the same app stays focused on the dead window's workspace, it would close
-    //   the app's own transient windows. "Apple Reminders popup" bug: https://github.com/nikitabobko/AeroSpace/issues/201
+    // Don't force focus while the same app stays focused on the dead window's workspace and AeroSpace restores
+    //   a window of that app, it would close the app's own transient windows.
+    //   "Apple Reminders popup" bug: https://github.com/nikitabobko/AeroSpace/issues/201
     // But do force it when macOS handed the focus to a window of the same app on another workspace,
     //   otherwise AeroSpace switches back to the dead window's workspace while macOS keeps the focus elsewhere.
-    focusedAppPid != deadWindowAppPid || focusedWorkspace != deadWindowWorkspace
+    // And do force it when AeroSpace restores a window of another app. Otherwise the dead window's app stays
+    //   active without the window, and when it quits, macOS activates the app of the topmost window instead,
+    //   e.g. an app with an always-on-top status window.
+    focusedAppPid != deadWindowAppPid || focusedWorkspace != deadWindowWorkspace || restoredWindowAppPid != deadWindowAppPid
 }
