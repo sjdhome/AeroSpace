@@ -21,6 +21,8 @@ aerospace -h;
 
     | debug-windows [--window-id <window_id>]
 
+    | dump-tree
+
     | echo [--stderr|--window <window_id>]... --
 
     | enable toggle

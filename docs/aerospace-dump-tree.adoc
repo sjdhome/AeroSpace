@@ -1,0 +1,61 @@
+= aerospace-dump-tree(1)
+include::util/man-attributes.adoc[]
+:manname: aerospace-dump-tree
+// tag::purpose[]
+:manpurpose: Print the tree of all workspaces, containers, and windows in JSON format
+// end::purpose[]
+
+// =========================================================== Synopsis
+== Synopsis
+[verse]
+// tag::synopsis[]
+aerospace dump-tree [-h|--help]
+
+// end::synopsis[]
+
+// =========================================================== Description
+== Description
+
+// tag::body[]
+{manpurpose}
+
+Unlike `list-windows`, the output preserves the nesting and the order of the nodes.
+It is detailed enough to recreate the layout by hand or by a script.
+The command doesn't change the tree.
+
+The output format is unstable. It may change without notice.
+
+The top-level object contains:
+
+* `focused-window-id` and `focused-workspace`
+* `monitors`. Each monitor reports the workspace it shows
+* `workspaces`. Each workspace reports its monitor, `root-container`, `floating-windows`, `macos-fullscreen-windows`, and `macos-hidden-app-windows`
+* `macos-minimized-windows`
+
+`root-container` is omitted for a workspace whose tiling tree is not initialized yet.
+
+Nodes of the tiling tree are objects with the `type` field:
+
+* `container` nodes have `layout` (`tiles` or `accordion`), `orientation` (`h` or `v`), and `children` in their visual order
+* `window` nodes have `window-id`, `app-bundle-id`, `app-name`, `app-pid`, `window-title`, and `window-is-fullscreen`
+
+Every node except the root container also has:
+
+* `weight`. The size share of the node along the orientation of its parent container.
+The weight only affects the layout when the parent container has the `tiles` layout
+* `mru-index`. The position of the node among its siblings in the most-recently-used order.
+`0` is the most recent one. It is the child that an accordion container shows on top
+
+Windows outside of the tiling tree don't have `weight`.
+Floating windows have `size`.
+Floating windows of visible workspaces also have `top-left`.
+
+// end::body[]
+
+// =========================================================== Options
+include::util/conditional-options-header.adoc[]
+
+-h, --help:: Print help
+
+// =========================================================== Footer
+include::util/man-footer.adoc[]
